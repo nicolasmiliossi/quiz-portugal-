@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Quiz Portugal - 5 Alternativas | Reinício Automático</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a4d2a 0%, #0e3a1f 100%);
+            font-family: 'Segoe UI', 'Poppins', 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: #fef3d6;
+            background-image: radial-gradient(circle at 25% 40%, rgba(218, 165, 32, 0.05) 2%, transparent 2.5%);
+            background-size: 28px 28px;
+            border-radius: 70px 70px 80px 80px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), inset 0 1px 4px rgba(255, 255, 200, 0.8);
+            padding: 35px 30px 45px;
+            border: 1px solid #e9c891;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #2b5e2b;
+            text-shadow: 3px 3px 0 #c9a87b;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .escudo {
+            font-size: 2rem;
+        }
+
+        .sub {
+            font-style: italic;
+            color: #a76f2f;
+            border-bottom: 2px dashed #d4b87a;
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 20px;
+            padding-bottom: 8px;
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 15px 0 10px;
+        }
+
+        .btn {
+            background: #d49b3a;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            padding: 14px 30px;
+            border-radius: 50px;
+            color: #2f2a1f;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            box-shadow: 0 5px 0 #7a521d;
+            transform: translateY(-2px);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #7a521d;
+        }
+
+        .btn-green {
+            background: #2f6b2f;
+            color: #faf0ce;
+            box-shadow: 0 5px 0 #1a4d1a;
+        }
+
+        .btn-red {
+            background: #8f2a2a;
+            color: white;
+            box-shadow: 0 5px 0 #6b1a1a;
+        }
+
+        .divider {
+            border: none;
+            border-top: 3px dashed #d4b87a;
+            margin: 25px 0;
+        }
+
+        .quiz-wrapper {
+            display: none;
+            background: #fffaf0;
+            border-radius: 40px;
+            padding: 25px;
+            border: 3px solid #cdad74;
+            margin-top: 20px;
+            text-align: left;
+        }
+
+        .quiz-wrapper.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            background: #2c4724;
+            padding: 12px 20px;
+            border-radius: 50px;
+            color: #ffefcf;
+            font-weight: bold;
+            font-size: 0.95rem;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .quiz-header span {
+            background: #1e2f18;
+            padding: 4px 16px;
+            border-radius: 30px;
+        }
+
+        .quiz-header .meta {
+            background: #b8860b;
+            color: #FFD966;
+        }
+
+        .quiz-header .meta.atingida {
+            background: #FFD700;
+            color: #1e2f18;
+        }
+
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #2a4b1e;
+            text-align: center;
+            margin: 15px 0 20px;
+        }
+
+        .options-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .option-btn {
+            background: #f5e7d3;
+            border: 3px solid #cdad74;
+            padding: 11px 16px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #3b2a1f;
+            font-family: inherit;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #fae6bf;
+            transform: scale(1.01);
+        }
+
+        .option-btn .prefix {
+            background: #b37b2e;
+            color: white;
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+            opacity: 0.8;
+        }
+
+        .feedback {
+            text-align: center;
+            font-size: 1rem;
+            font-weight: bold;
+            background: #e2cfaa;
+            padding: 12px;
+            border-radius: 50px;
+            margin: 10px 0 15px;
+        }
+
+        .next-btn {
+            background: #d49b3a;
+            border: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 12px 20px;
+            border-radius: 50px;
+            color: #2f2a1f;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+            font-family: inherit;
+            box-shadow: 0 5px 0 #7a521d;
+            transform: translateY(-2px);
+        }
+
+        .next-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #7a521d;
+        }
+
+        .next-btn:disabled {
+            opacity: 0.6;
+            transform: translateY(0);
+            cursor: not-allowed;
+        }
+
+        .badge {
+            display: inline-block;
+            background: #b8860b;
+            color: white;
+            padding: 3px 12px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin: 3px;
+        }
+
+        .badge-green {
+            background: #2f6b2f;
+        }
+
+        .badge-red {
+            background: #8f2a2a;
+        }
+
+        .badge-blue {
+            background: #2a6b8f;
+        }
+
+        .badge-purple {
+            background: #6b2a6b;
+        }
+
+        .regras-box {
+            background: #fffaf0;
+            border-radius: 30px;
+            padding: 20px;
+            border: 2px solid #cdad74;
+            text-align: left;
+            margin-bottom: 15px;
+        }
+
+        .regras-box h3 {
+            color: #2b5e2b;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .regras-box ul {
+            padding-left: 20px;
+            font-size: 0.95rem;
+            color: #3b2a1f;
+        }
+
+        .regras-box ul li {
+            margin: 4px 0;
+        }
+
+        @media (max-width: 550px) {
+            .container { padding: 20px 15px 30px; }
+            h1 { font-size: 1.6rem; }
+            .btn { font-size: 0.95rem; padding: 12px 20px; }
+            .question-text { font-size: 1.1rem; }
+            .option-btn { font-size: 0.85rem; padding: 9px 12px; gap: 10px; }
+            .option-btn .prefix { width: 28px; height: 28px; font-size: 0.85rem; }
+            .quiz-header { font-size: 0.8rem; padding: 10px 15px; }
+            .quiz-header span { padding: 3px 12px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="mainContainer">
+    <h1>
+        <span class="escudo">🇵🇹</span>
+        QUIZ PORTUGAL
+        <span class="escudo">⚽</span>
+    </h1>
+    <div class="sub">📱 5 alternativas | Reinício automático ao terminar!</div>
+
+    <!-- REGRAS -->
+    <div class="regras-box">
+        <h3>📝 REGRAS DO QUIZ</h3>
+        <ul>
+            <li><strong>📚 20 perguntas</strong> no banco de dados</li>
+            <li><strong>🎯 10 perguntas</strong> sorteadas por partida</li>
+            <li><strong>🔤 5 alternativas</strong> por pergunta (A, B, C, D, E)</li>
+            <li><strong>🏆 Meta:</strong> Acertar <strong>6</strong> perguntas para vencer</li>
+            <li><strong>🔄 Alternativas</strong> em ordem aleatória a cada jogo</li>
+            <li><strong>🚫 NUNCA</strong> se repete a ordem nas <strong>2 perguntas anteriores</strong></li>
+            <li><strong>🔄 REINÍCIO AUTOMÁTICO</strong> ao terminar as 10 perguntas!</li>
+        </ul>
+        <div style="text-align: center; margin-top: 10px;">
+            <span class="badge">📚 20 perguntas</span>
+            <span class="badge badge-green">🎯 10 por jogo</span>
+            <span class="badge badge-green">🏆 Meta: 6 acertos</span>
+            <span class="badge badge-blue">🔤 5 alternativas</span>
+            <span class="badge badge-red">🚫 Sem repetição nas últimas 2</span>
+            <span class="badge badge-purple">🔄 Reinício automático</span>
+        </div>
+    </div>
+
+    <div class="btn-group">
+        <button class="btn btn-green" id="openQuizBtn">🎮 Jogar Agora</button>
+    </div>
+
+    <hr class="divider">
+
+    <!-- ===== QUIZ INTEGRADO ===== -->
+    <div class="quiz-wrapper" id="quizWrapper">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <h3 style="color: #2b5e2b; margin: 0;">🇵🇹 QUIZ DE PORTUGAL (5 alternativas)</h3>
+            <button class="btn btn-red" id="closeQuizBtn" style="padding: 6px 16px; font-size: 0.8rem; min-width: auto; box-shadow: 0 3px 0 #6b1a1a; transform: translateY(-2px);">✕ Fechar</button>
+        </div>
+
+        <div class="quiz-header">
+            <span>🏆 <span id="scoreDisplay">0</span></span>
+            <span class="meta" id="victoryGoal">🎯 0 / 6</span>
+            <span>📋 <span id="qCounter">0 / 10</span></span>
+        </div>
+
+        <div class="question-text" id="questionText">Preparando o desafio...</div>
+        <div class="options-grid" id="optionsContainer"></div>
+        <div class="feedback" id="feedbackMsg">⭐ Responda todas as 10 perguntas!</div>
+        <button class="next-btn" id="nextButton">PRÓXIMA PERGUNTA ➡️</button>
+    </div>
+</div>
+
+<script>
+    // ============================================================
+    // 1. BANCO DE 20 PERGUNTAS (com 5 alternativas cada)
+    // ============================================================
+
+    const fullQuestionBank = [
+        { text: "Qual é a capital de Portugal?", options: ["Porto", "Lisboa", "Coimbra", "Faro", "Braga"], correct: 1 },
+        { text: "Qual dos seguintes é um famoso pastel português originário de Belém?", options: ["Pastel de Nata", "Queijada", "Travesseiro de Sintra", "Bola de Berlim", "Pão de Ló"], correct: 0 },
+        { text: "Qual figura histórica é conhecida como 'Navegador' e liderou a Escola de Sagres?", options: ["Vasco da Gama", "Infante D. Henrique", "Fernão de Magalhães", "Pedro Álvares Cabral", "Bartolomeu Dias"], correct: 1 },
+        { text: "Qual é o famoso vinho produzido no Vale do Douro e símbolo de Portugal?", options: ["Vinho Verde", "Porto", "Madeira", "Moscatel", "Dão"], correct: 1 },
+        { text: "Qual é a montanha mais alta de Portugal continental?", options: ["Serra da Estrela", "Serra do Gerês", "Serra de Montejunto", "Pico Ruivo", "Serra de Sintra"], correct: 0 },
+        { text: "Qual destas é uma cidade portuguesa famosa pelos seus 'barcos rabelos' e vinho do Porto?", options: ["Lisboa", "Porto", "Aveiro", "Guimarães", "Viana do Castelo"], correct: 1 },
+        { text: "Qual região portuguesa tem a sua bandeira com um touro (símbolo histórico)?", options: ["Açores", "Madeira", "Algarve", "Alentejo", "Minho"], correct: 1 },
+        { text: "Em que ano foi fundada a nação portuguesa (Tratado de Zamora)?", options: ["1128", "1143", "1249", "1385", "1415"], correct: 1 },
+        { text: "Qual destes escritores portugueses ganhou o Prémio Nobel da Literatura?", options: ["Fernando Pessoa", "José Saramago", "Eça de Queirós", "Luís de Camões", "Almeida Garrett"], correct: 1 },
+        { text: "Qual é a alcunha carinhosa dada à seleção portuguesa de futebol?", options: ["Os Navegadores", "A Seleção das Quinas", "Os Lusitanos", "Os Gaviões", "Os Templários"], correct: 1 },
+        { text: "Qual é o famoso santuário em Fátima, local de peregrinação?", options: ["Santuário de Cristo Rei", "Santuário de Nossa Senhora de Fátima", "Mosteiro dos Jerónimos", "Torre de Belém", "Santuário do Sameiro"], correct: 1 },
+        { text: "Qual destes jogadores é considerado o maior ídolo do futebol português?", options: ["Luís Figo", "Cristiano Ronaldo", "Eusébio", "Rui Costa", "João Pinto"], correct: 1 },
+        { text: "Qual é o nome do famoso mosteiro em Lisboa, Património Mundial da UNESCO?", options: ["Mosteiro da Batalha", "Mosteiro dos Jerónimos", "Convento de Cristo", "Mosteiro de Alcobaça", "Mosteiro de São Vicente"], correct: 1 },
+        { text: "Que nome recebe o tradicional canto melancólico português?", options: ["Fado", "Cante Alentejano", "Moda", "Chula", "Vira"], correct: 0 },
+        { text: "Qual destes pratos é típico da cozinha portuguesa (à base de bacalhau)?", options: ["Francesinha", "Bacalhau à Brás", "Cozido à portuguesa", "Arroz de pato", "Feijoada"], correct: 1 },
+        { text: "Qual ilha do arquipélago dos Açores é famosa pelo seu lago das Sete Cidades?", options: ["Terceira", "Pico", "São Miguel", "Faial", "Flores"], correct: 2 },
+        { text: "Como se chama o famoso castelo localizado em Sintra, de cores vibrantes?", options: ["Castelo de São Jorge", "Palácio da Pena", "Castelo dos Mouros", "Quinta da Regaleira", "Palácio de Mafra"], correct: 1 },
+        { text: "Qual foi o navegador português que chegou à Índia em 1498?", options: ["Bartolomeu Dias", "Vasco da Gama", "Pedro Álvares Cabral", "Diogo Cão", "Afonso de Albuquerque"], correct: 1 },
+        { text: "Qual é a moeda oficial de Portugal?", options: ["Euro", "Escudo", "Real", "Peso", "Libra"], correct: 0 },
+        { text: "Qual destas cidades é conhecida como 'capital do barroco' em Portugal?", options: ["Braga", "Porto", "Aveiro", "Évora", "Viseu"], correct: 0 }
+    ];
+
+    // ============================================================
+    // 2. LÓGICA DO QUIZ COM 5 ALTERNATIVAS E REINÍCIO AUTOMÁTICO
+    // ============================================================
+
+    const QUESTIONS_PER_GAME = 10;
+    const WIN_THRESHOLD = 6;
+
+    let currentGameQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answerLocked = false;
+    let gameFinished = false;
+    let quizIniciado = false;
+    let reiniciando = false;
+
+    // Histórico das últimas 2 ordens
+    let ultimasOrdens = [];
+
+    // Elementos do quiz
+    const questionTextEl = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const qCounter = document.getElementById('qCounter');
+    const victoryGoalSpan = document.getElementById('victoryGoal');
+    const feedbackMsg = document.getElementById('feedbackMsg');
+    const nextButton = document.getElementById('nextButton');
+    const quizWrapper = document.getElementById('quizWrapper');
+    const openBtn = document.getElementById('openQuizBtn');
+    const closeBtn = document.getElementById('closeQuizBtn');
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function gerarOrdemSemRepetir() {
+        const indices = [0, 1, 2, 3, 4];
+        let novaOrdem;
+        let tentativas = 0;
+        const maxTentativas = 200;
+
+        do {
+            novaOrdem = shuffleArray([...indices]);
+            tentativas++;
+            const diferenteDasUltimas = ultimasOrdens.every(ordemAnterior => {
+                return !ordemAnterior.every((valor, idx) => valor === novaOrdem[idx]);
+            });
+            if (diferenteDasUltimas || ultimasOrdens.length < 2) {
+                break;
+            }
+        } while (tentativas < maxTentativas);
+
+        ultimasOrdens.push(novaOrdem);
+        if (ultimasOrdens.length > 2) {
+            ultimasOrdens.shift();
+        }
+
+        return novaOrdem;
+    }
+
+    function shuffleOptionsComOrdem(question, ordem) {
+        const optionsWithFlag = question.options.map((opt, idx) => ({
+            text: opt,
+            isCorrect: (idx === question.correct)
+        }));
+
+        const reorganizado = ordem.map(idx => optionsWithFlag[idx]);
+
+        return {
+            text: question.text,
+            options: reorganizado.map(item => item.text),
+            correct: reorganizado.findIndex(item => item.isCorrect === true)
+        };
+    }
+
+    function selectRandomQuestionsComOrdemUnica(n) {
+        const shuffledFull = shuffleArray([...fullQuestionBank]);
+        const selected = shuffledFull.slice(0, n);
+
+        ultimasOrdens = [];
+
+        return selected.map((q, index) => {
+            let ordem;
+            if (index === 0) {
+                ordem = shuffleArray([0, 1, 2, 3, 4]);
+                ultimasOrdens.push(ordem);
+            } else {
+                ordem = gerarOrdemSemRepetir();
+            }
+            return shuffleOptionsComOrdem(q, ordem);
+        });
+    }
+
+    // ===== FUNÇÃO DE REINÍCIO AUTOMÁTICO =====
+    function reiniciarQuizAutomatico() {
+        if (reiniciando) return;
+        reiniciando = true;
+
+        feedbackMsg.innerHTML = '🔄 REINICIANDO O QUIZ... 🔄<br>Novas perguntas em instantes!';
+        feedbackMsg.style.background = '#6b2a6b';
+        feedbackMsg.style.color = 'white';
+        feedbackMsg.style.fontSize = '1.1rem';
+
+        setTimeout(() => {
+            currentIndex = 0;
+            score = 0;
+            answerLocked = false;
+            gameFinished = false;
+            ultimasOrdens = [];
+
+            const perguntasComOrdem = selectRandomQuestionsComOrdemUnica(QUESTIONS_PER_GAME);
+            currentGameQuestions = perguntasComOrdem;
+
+            carregarPergunta();
+            nextButton.disabled = true;
+            nextButton.innerText = 'PRÓXIMA PERGUNTA ➡️';
+            feedbackMsg.innerHTML = '🔄 NOVO JOGO! Responda todas as 10 perguntas!';
+            feedbackMsg.style.background = '#e2cfaa';
+            feedbackMsg.style.color = '#3b2a1f';
+            feedbackMsg.style.fontSize = '1rem';
+            victoryGoalSpan.innerText = `🎯 0 / ${WIN_THRESHOLD}`;
+            victoryGoalSpan.className = 'meta';
+            atualizarPlacar();
+
+            reiniciando = false;
+        }, 2000);
+    }
+
+    function iniciarQuiz() {
+        quizIniciado = true;
+        ultimasOrdens = [];
+
+        const perguntasComOrdem = selectRandomQuestionsComOrdemUnica(QUESTIONS_PER_GAME);
+        currentGameQuestions = perguntasComOrdem;
+        currentIndex = 0;
+        score = 0;
+        answerLocked = false;
+        gameFinished = false;
+
+        carregarPergunta();
+        nextButton.disabled = true;
+        nextButton.innerText = 'PRÓXIMA PERGUNTA ➡️';
+        feedbackMsg.innerHTML = '🎲 5 alternativas! Ordem SEM REPETIÇÃO nas últimas 2 perguntas!';
+        feedbackMsg.style.background = '#e2cfaa';
+        feedbackMsg.style.color = '#3b2a1f';
+        victoryGoalSpan.innerText = `🎯 0 / ${WIN_THRESHOLD}`;
+        victoryGoalSpan.className = 'meta';
+        atualizarPlacar();
+    }
+
+    function atualizarPlacar() {
+        scoreDisplay.innerText = score;
+        qCounter.innerText = `${currentIndex+1} / ${QUESTIONS_PER_GAME}`;
+        victoryGoalSpan.innerText = `🎯 ${score} / ${WIN_THRESHOLD}`;
+        if (score >= WIN_THRESHOLD && !gameFinished) {
+            victoryGoalSpan.className = 'meta atingida';
+        } else {
+            victoryGoalSpan.className = 'meta';
+        }
+    }
+
+    function carregarPergunta() {
+        if (gameFinished) return;
+        if (currentIndex >= QUESTIONS_PER_GAME) {
+            finalizarQuiz();
+            return;
+        }
+
+        const qData = currentGameQuestions[currentIndex];
+        if (!qData) return;
+
+        questionTextEl.innerText = qData.text;
+        optionsContainer.innerHTML = '';
+
+        qData.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.setAttribute('data-opt-index', idx);
+            const letter = String.fromCharCode(65 + idx);
+            const prefixSpan = document.createElement('span');
+            prefixSpan.className = 'prefix';
+            prefixSpan.innerText = letter;
+            const textSpan = document.createElement('span');
+            textSpan.innerText = opt;
+            textSpan.style.flex = '1';
+            btn.appendChild(prefixSpan);
+            btn.appendChild(textSpan);
+            btn.addEventListener('click', () => responderPergunta(idx));
+            optionsContainer.appendChild(btn);
+        });
+
+        answerLocked = false;
+        nextButton.disabled = true;
+        if (!gameFinished) {
+            feedbackMsg.innerHTML = '🤔 Escolha uma das 5 opções!';
+            feedbackMsg.style.background = '#e2cfaa';
+        }
+        atualizarPlacar();
+    }
+
+    function responderPergunta(selectedIdx) {
+        if (answerLocked || gameFinished || reiniciando) return;
+
+        const currentQ = currentGameQuestions[currentIndex];
+        const isCorrect = (selectedIdx === currentQ.correct);
+        answerLocked = true;
+
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach((btn, idx) => {
+            const optIndex = parseInt(btn.getAttribute('data-opt-index'));
+            if (optIndex === currentQ.correct) {
+                btn.style.background = '#b9e6b3';
+                btn.style.borderColor = '#228B22';
+            }
+            if (optIndex === selectedIdx && !isCorrect) {
+                btn.style.background = '#f0aaa0';
+                btn.style.borderColor = '#b3412e';
+            }
+            btn.disabled = true;
+        });
+
+        if (isCorrect) {
+            score++;
+            feedbackMsg.innerHTML = '✅ CORRETO! ✅ +1 ponto. Continue assim!';
+            feedbackMsg.style.background = '#c8e6b5';
+        } else {
+            const correctAns = currentQ.options[currentQ.correct];
+            feedbackMsg.innerHTML = `❌ ERRADO! ❌ Resposta certa: "${correctAns}".`;
+            feedbackMsg.style.background = '#f9cfb5';
+        }
+
+        atualizarPlacar();
+
+        if (score >= WIN_THRESHOLD && !gameFinished) {
+            feedbackMsg.innerHTML += ' 🎯 META ATINGIDA! Continue para consolidar a vitória!';
+            feedbackMsg.style.background = '#FFD966';
+        }
+
+        if (currentIndex + 1 === QUESTIONS_PER_GAME) {
+            nextButton.innerText = '🏁 FINALIZAR QUIZ 🏁';
+        } else {
+            nextButton.innerText = 'PRÓXIMA PERGUNTA ➡️';
+        }
+        nextButton.disabled = false;
+    }
+
+    function finalizarQuiz() {
+        if (gameFinished || reiniciando) return;
+        gameFinished = true;
+        desabilitarOpcoes();
+        nextButton.disabled = true;
+
+        let mensagemFinal = '';
+        let corFundo = '';
+
+        if (score >= WIN_THRESHOLD) {
+            mensagemFinal = `🎉🏅 VITÓRIA! 🏅🎉<br> Pontuação final: ${score} de ${QUESTIONS_PER_GAME} (meta: ${WIN_THRESHOLD} acertos).<br> Parabéns, és um verdadeiro especialista em Portugal! 🇵🇹<br><br>🔄 O quiz vai reiniciar automaticamente em 3 segundos...`;
+            corFundo = '#FFD700';
+            questionTextEl.innerText = '🏆 VOCÊ VENCEU O DESAFIO! 🏆';
+        } else {
+            mensagemFinal = `😢 Não atingiu a meta de ${WIN_THRESHOLD} acertos.<br> Pontuação final: ${score} de ${QUESTIONS_PER_GAME}.<br> Tenta novamente! 💪<br><br>🔄 O quiz vai reiniciar automaticamente em 3 segundos...`;
+            corFundo = '#d4b28c';
+            questionTextEl.innerText = 'Quase lá! O quiz vai reiniciar automaticamente!';
+        }
+
+        feedbackMsg.innerHTML = mensagemFinal;
+        feedbackMsg.style.background = corFundo;
+        feedbackMsg.style.color = '#3b2a1f';
+        feedbackMsg.style.fontSize = '1rem';
+
+        atualizarPlacar();
+        if (score >= WIN_THRESHOLD) {
+            victoryGoalSpan.className = 'meta atingida';
+        }
+
+        setTimeout(() => {
+            reiniciarQuizAutomatico();
+        }, 3000);
+    }
+
+    function desabilitarOpcoes() {
+        document.querySelectorAll('.option-btn').forEach(btn => { btn.disabled = true; });
+    }
+
+    function proximaPergunta() {
+        if (gameFinished || reiniciando) {
+            return;
+        }
+        if (!answerLocked) {
+            feedbackMsg.innerHTML = '📢 Responda à pergunta antes de avançar!';
+            feedbackMsg.style.background = '#ffdfaa';
+            return;
+        }
+
+        if (currentIndex + 1 === QUESTIONS_PER_GAME) {
+            finalizarQuiz();
+            return;
+        }
+
+        currentIndex++;
+        carregarPergunta();
+    }
+
+    // ============================================================
+    // 3. ABRIR / FECHAR QUIZ
+    // ============================================================
+
+    openBtn.addEventListener('click', function() {
+        if (quizWrapper.classList.contains('active')) {
+            quizWrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+            quizWrapper.classList.add('active');
+            quizWrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (!quizIniciado) {
+                iniciarQuiz();
+            }
+        }
+    });
+
+    closeBtn.addEventListener('click', function() {
+        quizWrapper.classList.remove('active');
+        document.getElementById('mainContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    nextButton.addEventListener('click', proximaPergunta);
+
+    // Inicializa o quiz em background
+    window.addEventListener('load', function() {
+        iniciarQuiz();
+        quizWrapper.classList.remove('active');
+    });
+
+    console.log('🔤 5 alternativas por pergunta!');
+    console.log('🚫 As alternativas NUNCA se repetem nas 2 perguntas anteriores!');
+    console.log('🔄 O quiz REINICIA AUTOMATICAMENTE após terminar as 10 perguntas!');
+</script>
+
+</body>
+</html>
